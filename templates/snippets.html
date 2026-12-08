@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Manual Fix Snippets — WordPress Hardening Tool</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main>
+  <h1>Manual fix snippets</h1>
+  <p>For sites you manage by Hostinger / FTP: copy a snippet, paste it in the
+  file shown, <strong>after making your own backup first</strong>. Only use on
+  a site you own or have permission to change.</p>
+  {% for name, text in snippets.items() %}
+  <section class="card">
+    <h2>{{ name }}</h2>
+    <pre id="snippet-{{ loop.index }}">{{ text }}</pre>
+    <button onclick="navigator.clipboard.writeText(document.getElementById('snippet-{{ loop.index }}').innerText); this.textContent='Copied!';">Copy</button>
+  </section>
+  {% endfor %}
+  <p><a href="{{ url_for('index') }}">← Back to dashboard</a></p>
+
+  <footer class="signature"><img src="{{ url_for('static', filename='signature.svg') }}" alt="Signature — KADIM Mohamed"><p>BY: KADIM Mohamed</p></footer>
+</main>
+</body>
+</html>

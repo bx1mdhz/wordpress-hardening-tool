@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hardening Report #{{ scan.id }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main>
+  <h1>WordPress Hardening Report</h1>
+  <p><strong>Target:</strong> {{ scan.target }} ({{ scan.target_type }})</p>
+  <p><strong>Score:</strong> {{ scan.score }}/100</p>
+  <p><strong>Date:</strong> {{ scan.created_at }}</p>
+  <table>
+    <tr><th>Check</th><th>Status</th><th>Evidence</th><th>Fix</th></tr>
+    {% for c in scan.checks %}
+    <tr>
+      <td>{{ c.title }}</td>
+      <td>{% if not c.applicable %}n/a{% elif c.passed %}PASS{% else %}FAIL{% endif %}</td>
+      <td>{{ c.evidence }}</td>
+      <td>{{ c.fix }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  <p><a href="{{ url_for('index') }}">← Back to dashboard</a></p>
+
+  <footer class="signature"><img src="{{ url_for('static', filename='signature.svg') }}" alt="Signature — KADIM Mohamed"><p>BY: KADIM Mohamed</p></footer>
+</main>
+</body>
+</html>

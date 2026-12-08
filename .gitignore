@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+hardening.db
+
+.hardening-backups/
+*.db
+
+# binary assets stay local (push takes text files only)
+static/signature.png

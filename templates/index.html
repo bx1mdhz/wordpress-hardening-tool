@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WordPress Hardening Tool</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main>
+  <h1>🛡️ WordPress Hardening Tool <small>v1</small></h1>
+  <p class="warning"><strong>Defensive use only.</strong> Only harden a WordPress site you own
+  or have written permission to change. Every fix takes a timestamped backup first,
+  and every fix can be undone from the Backups list.</p>
+
+  {% if message %}<p class="message">{{ message }}</p>{% endif %}
+
+  <form action="{{ url_for('do_scan') }}" method="post" class="card">
+    <label>WordPress folder (local) or site URL</label>
+    <input type="text" name="target" value="{{ target }}" placeholder="/path/to/wordpress  or  https://example.com" required>
+    <div class="row">
+      <label><input type="radio" name="mode" value="local" checked> Local folder (scan + fix)</label>
+      <label><input type="radio" name="mode" value="url"> URL (passive scan only — no fixes)</label>
+    </div>
+    <button type="submit">Scan</button>
+    <a class="btn" href="{{ url_for('snippets') }}">Manual snippets (Hostinger / FTP)</a>
+  </form>
+
+  {% if result %}
+  <section class="card">
+    <h2>Score: {{ result.score }}/100 <span class="sub">— {{ result.target }}</span></h2>
+    <p>{{ result.passed_count if result.passed_count is defined else '' }}</p>
+    <table>
+      <tr><th>Check</th><th>Status</th><th>Evidence</th><th>Action</th></tr>
+      {% for c in result.checks %}
+      <tr>
+        <td><strong>{{ c.title }}</strong><br><small>{{ c.title_fr }} · {{ c.severity }} · -{{ c.weight }}</small></td>
+        <td>{% if not c.applicable %}n/a{% elif c.passed %}<span class="pass">PASS</span>{% else %}<span class="fail">FAIL</span>{% endif %}</td>
+        <td>{{ c.evidence }}<br><small>Fix: {{ c.fix }}</small></td>
+        <td>
+          {% if result.target_type == 'local' and c.applicable and not c.passed %}
+          <form action="{{ url_for('do_fix', check_id=c.id) }}" method="post">
+            <input type="hidden" name="target" value="{{ target }}">
+            <button type="submit">Fix</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% if result.target_type == 'local' %}
+    <form action="{{ url_for('do_fix_all') }}" method="post" class="row">
+      <input type="hidden" name="target" value="{{ target }}">
+      <button type="submit">Fix all (one backup)</button>
+    </form>
+    <p><a href="{{ url_for('report', scan_id=result.id) }}">View report</a> ·
+       <a href="{{ url_for('report', scan_id=result.id, format='md') }}">Download Markdown report</a></p>
+    {% else %}
+    <p>URL scans are passive only. To apply fixes, scan the local WordPress folder,
+       or copy the snippets from the <a href="{{ url_for('snippets') }}">Snippets page</a>.</p>
+    {% endif %}
+  </section>
+
+  {% if backups %}
+  <section class="card">
+    <h2>Backups</h2>
+    <table>
+      <tr><th>Backup</th><th>Created</th><th>Notes</th><th>Action</th></tr>
+      {% for b in backups %}
+      <tr>
+        <td>{{ b.backup_id }}</td><td>{{ b.created_at }}</td><td>{{ b.notes }}</td>
+        <td>
+          <form action="{{ url_for('do_restore', backup_id=b.backup_id) }}" method="post">
+            <input type="hidden" name="target" value="{{ target }}">
+            <button type="submit" onclick="return confirm('Restore this backup? Current files will be replaced.')">Restore / Undo</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+  </section>
+  {% endif %}
+  {% endif %}
+
+  {% if scans %}
+  <section class="card">
+    <h2>Recent scans</h2>
+    <ul>
+      {% for s in scans %}
+      <li><a href="{{ url_for('report', scan_id=s.id) }}">#{{ s.id }} — {{ s.target }} — {{ s.score }}/100</a> <small>{{ s.created_at }}</small></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  <footer class="signature"><img src="{{ url_for('static', filename='signature.svg') }}" alt="Signature — KADIM Mohamed"><p>BY: KADIM Mohamed</p></footer>
+</main>
+</body>
+</html>
